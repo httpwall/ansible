@@ -1,0 +1,6 @@
+---
+- name: Restart httpwall
+  ansible.builtin.systemd_service:
+    name: httpwall
+    state: restarted
+  when: httpwall_manage_services

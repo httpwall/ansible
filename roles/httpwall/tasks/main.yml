@@ -1,0 +1,60 @@
+---
+# HTTPWall from its signed repository (apt or dnf), the configuration, and the services.
+- name: Repository key (pinned by its checksum)
+  ansible.builtin.get_url:
+    url: "{{ httpwall_apt_url }}/httpwall.gpg"
+    dest: /usr/share/keyrings/httpwall.gpg
+    checksum: "sha256:{{ httpwall_keyring_sha256 }}"
+    mode: "0644"
+  when: ansible_facts.os_family == "Debian"
+
+- name: Repository (apt)
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/httpwall.list
+    content: "deb [signed-by=/usr/share/keyrings/httpwall.gpg] {{ httpwall_apt_url }} {{ httpwall_channel }} main\n"
+    mode: "0644"
+  when: ansible_facts.os_family == "Debian"
+
+- name: Repository key (rpm, pinned by its checksum)
+  ansible.builtin.get_url:
+    url: "{{ httpwall_rpm_url }}/httpwall.asc"
+    dest: /etc/pki/rpm-gpg/RPM-GPG-KEY-httpwall
+    checksum: "sha256:{{ httpwall_key_asc_sha256 }}"
+    mode: "0644"
+  when: ansible_facts.os_family == "RedHat"
+
+- name: Repository (dnf)
+  ansible.builtin.yum_repository:
+    name: "httpwall-{{ httpwall_channel }}"
+    description: "HTTPWall ({{ httpwall_channel }})"
+    baseurl: "{{ httpwall_rpm_url }}/{{ httpwall_channel }}/$basearch"
+    gpgcheck: true
+    repo_gpgcheck: true
+    gpgkey: file:///etc/pki/rpm-gpg/RPM-GPG-KEY-httpwall
+  when: ansible_facts.os_family == "RedHat"
+
+- name: HTTPWall
+  ansible.builtin.package:
+    name: "{{ 'httpwall=' ~ httpwall_version ~ '-1' if (httpwall_version and ansible_facts.os_family == 'Debian') else ('httpwall-' ~ httpwall_version if httpwall_version else 'httpwall') }}"
+    state: "{{ 'present' if httpwall_version else 'latest' }}"
+    update_cache: "{{ ansible_facts.os_family == 'Debian' }}"
+
+- name: Configuration
+  ansible.builtin.copy:
+    dest: /etc/httpwall/httpwall.toml
+    content: "{{ httpwall_config }}"
+    owner: root
+    group: httpwall
+    mode: "0640"
+    validate: /usr/bin/httpwall config check --file %s
+  when: httpwall_config | length > 0
+  notify: Restart httpwall
+
+- name: Services
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop: [httpwall-firewall, httpwall]
+  when: httpwall_manage_services

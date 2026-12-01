@@ -1,0 +1,10 @@
+namespace: httpwall
+name: httpwall
+version: "0.1.0"
+readme: README.md
+authors: [HTTPWall]
+description: Installs the HTTPWall L7 protection script from its signed repository (role httpwall.httpwall.httpwall)
+license: [MIT]
+tags: [security, waf, webserver]
+repository: https://httpwall.com/
+build_ignore: []

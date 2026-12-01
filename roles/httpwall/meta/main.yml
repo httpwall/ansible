@@ -1,0 +1,16 @@
+---
+galaxy_info:
+  role_name: httpwall
+  namespace: httpwall
+  author: HTTPWall
+  description: HTTPWall L7 protection script from its signed repository
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Debian
+      versions: [bookworm, trixie]
+    - name: Ubuntu
+      versions: [jammy, noble]
+    - name: EL
+      versions: ["9", "10"]
+dependencies: []

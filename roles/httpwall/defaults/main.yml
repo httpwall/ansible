@@ -1,0 +1,13 @@
+---
+# The release channel: stable or beta (default: the channel of this release).
+httpwall_channel: "stable"
+# A version to install and keep (empty: the newest of the channel).
+httpwall_version: ""
+# The whole httpwall.toml; empty keeps the file the package wrote. Checked with `httpwall config check` first.
+httpwall_config: ""
+httpwall_manage_services: true
+httpwall_apt_url: https://apt.httpwall.com
+httpwall_rpm_url: https://rpm.httpwall.com
+# The repository key's checksums of this release.
+httpwall_keyring_sha256: "4833c4be0401b63592014e5d6e98f1e7a1024356c0c3ad0f2bac0a6722eb652c"
+httpwall_key_asc_sha256: "cf27ce9ede5d59b7e53344119b867b9cf61c5b14ba8b8f0476097b69efe7b67c"
