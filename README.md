@@ -23,8 +23,9 @@ collections:
   roles:
     - role: httpwall.httpwall.httpwall
       vars:
-        httpwall_channel: stable   # stable or beta
-        httpwall_version: ""   # or "1.2.3" to pin
+        # httpwall_channel: stable, or beta for pre-releases; httpwall_version: "1.2.3" pins a version.
+        httpwall_channel: stable
+        httpwall_version: ""
         httpwall_config: "{{ lookup('file', 'httpwall.toml') }}"
 ```
 
